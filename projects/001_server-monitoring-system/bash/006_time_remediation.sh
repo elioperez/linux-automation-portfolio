@@ -4,10 +4,6 @@
 # UTILIDAD DE REMEDIACIÓN AUTOMÁTICA DE TIEMPO  (CHRONY Y HWCLOCK)
 # ==============================================================================
 
-# Fetch the certified true baseline date and time (YYYY-MM-DD HH:MM) from the local controller
-# Obtiene la fecha base verdadera certificada (AAAA-MM-DD) desde el controlador local
-TRUE_DATE=$(date +%Y-%m-%d %H:%M)
-
 echo "================================================================="
 echo "   STARTING MULTI-SERVER TIME REMEDIATION PIPELINE               "
 echo "================================================================="
@@ -18,17 +14,22 @@ while read -r server; do
     
     # Defensive Check: Validate that the server string payload is non-zero/not blank
     # Verificación Defensiva: Valida que la cadena del servidor no esté vacía o en blanco
-    if [ -n "$server" ]; then
+    if [ -n "${server}" ]; then
         echo "-----------------------------------------------------------------"
         echo "[REMEDIATION RUN] Targeting Node: ${server}"
         
-        # Interrogate the remote machine to check its current isolated date status
-        # Interroga a la máquina remota para comprobar su estado de fecha aislado actual
-        SERVER_DATE=$(ssh -n "${server}" "date +%Y-%m-%d %H:%M")
+        # DYNAMIC FIX: Extract the true controller time inside the loop for each host match
+        # CORRECCIÓN DINÁMICA: Extrae el tiempo real del controlador dentro del bucle para cada host
+        TRUE_DATE=$(date "+%Y-%m-%d %H:%M")
+
+        # Interrogate the remote machine to capture its current date and minute matrix
+        # Interroga a la máquina remota para capturar su matriz de fecha y minuto actual
+        SERVER_DATE=$(ssh -n "${server}" \
+                        'date "+%Y-%m-%d %H:%M"')
         
         # Logical Decision: Evaluate if the remote node suffers from a time drift
         # Decisión Lógica: Evalúa si el nodo remoto sufre de un desfase de tiempo
-        if [ "$SERVER_DATE" != "$TRUE_DATE" ]; then
+        if [ "${SERVER_DATE}" != "${TRUE_DATE}" ]; then
             echo "    [DRIFT DETECTED] Server date is $SERVER_DATE. Enforcing synchronization..."
             
             # Step 1: Force Chrony to bypass kernel threshold limits and step the system clock immediately

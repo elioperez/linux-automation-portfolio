@@ -1,4 +1,4 @@
-while read server
+while read -r server
 do
     echo "=== Connecting to a Server ${server} ==="
     echo ""
