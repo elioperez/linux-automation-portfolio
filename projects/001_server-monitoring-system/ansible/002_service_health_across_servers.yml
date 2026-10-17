@@ -1,0 +1,32 @@
+- name: Check critical service health across Linux servers
+  hosts: all
+  become: true
+  gather_facts: false
+
+  vars:
+    # Define the service to monitor.
+    # Define el servicio que se va a monitorear.
+
+    monitored_service: sshd
+
+  tasks:
+
+    # Check the service state.
+    # Verifica el estado del servicio.
+
+    - name: Check monitored service
+      ansible.builtin.systemd:
+        name: "{{ monitored_service }}"
+      register: service_status
+      failed_when: false
+
+    # Display the service result.
+    # Muestra el resultado del servicio.
+
+    - name: Display service health
+      ansible.builtin.debug:
+        msg:
+          - "Host: {{ inventory_hostname }}"
+          - "Service: {{ monitored_service }}"
+          - "State: {{ service_status.status.ActiveState | default('unknown') }}"
+          - "SubState: {{ service_status.status.SubState | default('unknown') }}"
