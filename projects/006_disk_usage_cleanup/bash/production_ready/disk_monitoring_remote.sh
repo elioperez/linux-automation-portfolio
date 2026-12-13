@@ -8,7 +8,7 @@ do
     echo "======================================"
     echo "[INFO]: CONNECTING TO $server"
     echo "[INFO]: CHECKING SSH ACCESS..."
-    if ssh -n -o connecttimeout=5 "$server" "hostname" &>/dev/null
+    if ssh -n -o connecttimeout=5 "$server" hostname &>/dev/null
         then
             echo "[OK SSH]: $server"
             # Check device-backed filesystem usage.
